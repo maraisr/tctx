@@ -1,4 +1,11 @@
 .DS_Store
 node_modules
-/coverage
-/npm
+/.publish
+/traceparent.js
+/traceparent.cjs
+/traceparent.d.ts
+/traceparent.d.cts
+/tracestate.js
+/tracestate.cjs
+/tracestate.d.ts
+/tracestate.d.cts

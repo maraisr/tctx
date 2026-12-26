@@ -24,8 +24,9 @@ This is free to use software, but if you do like it, consider supporting me ❤�
 
 ## ⚙️ Install
 
-- **npm** — available as [`tctx`](https://www.npmjs.com/package/tctx)
-- **JSR** — available as [`@mr/tracecontext`](https://jsr.io/@mr/tracecontext)
+```sh
+npm add tctx
+```
 
 ## 🚀 Usage
 
@@ -61,40 +62,49 @@ fetch('/downstream', {
 
 ## 💨 Benchmark
 
+- **new trace** no incoming header, so a new traceparent is made and serialized.
+- **continue trace** a sampled incoming header is parsed, a child is branched and serialized.
+- **continue unsampled** the same, but for an unsampled incoming header.
+- **invalid header** an all-zero incoming header, which must be discarded for a fresh trace.
+
+<!-- BEGIN BENCHMARK -->
+
 ```
-benchmark          time (avg)        iter/s             (min … max)       p75       p99      p995
-------------------------------------------------------------------- -----------------------------
-
-group make
-tctx              488.04 ns/iter   2,049,021.8  (477.8 ns … 540.92 ns) 490.45 ns 527.86 ns 540.92 ns
-traceparent         6.08 µs/iter     164,346.2     (5.88 µs … 6.46 µs) 6.17 µs 6.46 µs 6.46 µs
-trace-context       1.35 µs/iter     743,381.3     (1.33 µs … 1.46 µs) 1.35 µs 1.46 µs 1.46 µs
-
-summary
-  tctx
-   2.76x faster than trace-context
-   12.47x faster than traceparent
-
-group parse
-tctx              265.57 ns/iter   3,765,435.2 (260.82 ns … 285.88 ns) 269.13 ns 273.34 ns 285.88 ns
-traceparent         5.09 µs/iter     196,302.6     (4.88 µs … 5.36 µs) 5.18 µs 5.36 µs 5.36 µs
-trace-context     240.18 ns/iter   4,163,540.7 (237.21 ns … 300.23 ns) 238.89 ns 276.17 ns 297.94 ns
-
-summary
-  trace-context
-   1.11x faster than tctx
-   21.21x faster than traceparent
-
-group child
-tctx              724.74 ns/iter   1,379,804.8 (709.77 ns … 752.56 ns) 733.47 ns 752.56 ns 752.56 ns
-traceparent         8.18 µs/iter     122,254.2     (7.99 µs … 8.77 µs) 8.24 µs 8.77 µs 8.77 µs
-trace-context       1.99 µs/iter     502,728.4     (1.96 µs … 2.05 µs) 1.99 µs 2.05 µs 2.05 µs
-
-summary
-  tctx
-   2.74x faster than trace-context
-   11.29x faster than traceparent
+✔ new trace           785,131 ops/sec
+✔ continue trace      778,425 ops/sec
+✔ continue unsampled  797,145 ops/sec
+✔ invalid header      402,085 ops/sec
 ```
+
+<details><summary>All candidates</summary>
+
+```diff
+new trace
++ ✔ tctx           785,131 ops/sec
+  ✔ traceparent    289,909 ops/sec  2.71x
+  ✔ trace-context  343,555 ops/sec  2.29x
+
+continue trace
++ ✔ tctx           778,425 ops/sec
+  ✔ traceparent    255,057 ops/sec  3.05x
+  ✔ trace-context  580,150 ops/sec  1.34x
+
+continue unsampled
++ ✔ tctx           797,145 ops/sec
+  ✔ traceparent    255,958 ops/sec  3.11x
+  ✔ trace-context  588,184 ops/sec  1.36x
+
+invalid header
++ ✔ tctx           402,085 ops/sec
+  ✘ traceparent
+  ✔ trace-context  327,705 ops/sec  1.23x
+```
+
+</details>
+<!-- END BENCHMARK -->
+
+> `traceparent` fails **invalid header** because it continues the all-zero trace id instead of
+> starting a fresh trace.
 
 ## License
 

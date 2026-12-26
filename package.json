@@ -9,6 +9,15 @@
 	"license": "MIT",
 	"author": "Marais Rossouw <me@marais.dev> (https://marais.io)",
 	"type": "module",
+	"packageManager": "pnpm@12.31.0",
+	"scripts": {
+		"build": "tsdown",
+		"test": "node --test",
+		"typecheck": "tsc",
+		"bench": "node --expose-gc lib/mod.bench.ts",
+		"fmt": "tidy up lib scripts validation/*.ts .github *.config.ts *.json",
+		"check": "tsc && tidy check lib scripts validation/*.ts .github *.config.ts *.json"
+	},
 	"keywords": [
 		"tracecontext",
 		"traceparent",
@@ -17,18 +26,54 @@
 		"w3c"
 	],
 	"sideEffects": false,
+	"files": [
+		"traceparent.js",
+		"traceparent.cjs",
+		"traceparent.d.ts",
+		"traceparent.d.cts",
+		"tracestate.js",
+		"tracestate.cjs",
+		"tracestate.d.ts",
+		"tracestate.d.cts",
+		"license",
+		"readme.md"
+	],
 	"exports": {
 		"./traceparent": {
-			"types": "./traceparent.d.ts",
-			"default": "./traceparent.js"
+			"import": {
+				"types": "./traceparent.d.ts",
+				"default": "./traceparent.js"
+			},
+			"require": {
+				"types": "./traceparent.d.cts",
+				"default": "./traceparent.cjs"
+			}
 		},
 		"./tracestate": {
-			"types": "./tracestate.d.ts",
-			"default": "./tracestate.js"
+			"import": {
+				"types": "./tracestate.d.ts",
+				"default": "./tracestate.js"
+			},
+			"require": {
+				"types": "./tracestate.d.cts",
+				"default": "./tracestate.cjs"
+			}
 		},
 		"./package.json": "./package.json"
 	},
 	"dependencies": {
 		"@lukeed/csprng": "^1"
+	},
+	"devDependencies": {
+		"@marais/tsconfig": "0.0.5",
+		"@types/node": "24.19.1",
+		"@types/traceparent": "1.0.2",
+		"clean-publish": "7.1.0",
+		"mitata": "1.0.34",
+		"tidy": "gh-release:lukeed/tidy@2.2.3",
+		"trace-context": "2.1.0",
+		"traceparent": "1.0.0",
+		"tsdown": "0.23.0",
+		"typescript": "7.0.2"
 	}
 }

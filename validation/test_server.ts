@@ -1,32 +1,44 @@
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { text } from 'node:stream/consumers';
 import * as traceparent from '../lib/traceparent.ts';
 import * as tracestate from '../lib/tracestate.ts';
 
-Deno.serve({
-	port: 8000,
-}, (req) => {
-	let u = new URL(req.url, 'http://localhost');
-	let m = req.method;
-	if (m === 'POST' && u.pathname === '/test') return test(req);
-	return new Response('Not Found', { status: 404 });
-});
+createServer(async (req, res) => {
+	try {
+		const { pathname } = new URL(req.url || '/', 'http://localhost');
+		if (req.method === 'POST' && pathname === '/test') await test(req, res);
+		else res.writeHead(404).end('Not Found');
+	} catch (error) {
+		console.error(error);
+		if (!res.headersSent) res.writeHead(500);
+		res.end();
+	}
+}).listen(8000);
 
 type Payload = {
 	url: string;
 	arguments: Payload[];
 };
 
-async function test(req: Request) {
+function header(req: IncomingMessage, name: string): string | null {
+	let value = req.headers[name];
+	if (value == null) return null;
+	return Array.isArray(value) ? value.join(', ') : value;
+}
+
+async function test(req: IncomingMessage, res: ServerResponse) {
+	let payload: Payload[];
 	try {
-		var payload = await req.json() as Payload[];
+		payload = JSON.parse(await text(req)) as Payload[];
 	} catch (_e: unknown) {
-		return new Response('Bad Request', { status: 400 });
+		return void res.writeHead(400).end('Bad Request');
 	}
 
 	let traceparent_v, tracestate_v, tmp;
-	tmp = req.headers.get('traceparent');
+	tmp = header(req, 'traceparent');
 	if (tmp) traceparent_v = traceparent.parse(tmp);
 
-	tmp = req.headers.get('tracestate');
+	tmp = header(req, 'tracestate');
 	if (traceparent_v && tmp) tracestate_v = tracestate.parse(tmp);
 	traceparent_v ||= traceparent.make();
 
@@ -43,5 +55,5 @@ async function test(req: Request) {
 		});
 	}
 
-	return new Response('OK');
+	res.writeHead(200).end('OK');
 }

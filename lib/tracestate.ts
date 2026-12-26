@@ -53,7 +53,8 @@ class Tracestate extends Map {
 	}
 
 	override toString(): string {
-		let o = '', c = 0;
+		let o = '',
+			c = 0;
 		let els = [...this].reverse();
 		while (c < Math.min(32, els.length) && (o += `${els[c][0]}=${els[c++][1]},`));
 		return o.slice(0, -1);
@@ -96,8 +97,11 @@ export function make(initial?: Iterable<[string, unknown]> | undefined): Tracest
  * ```
  */
 export function parse(value: string): Tracestate {
-	let i = 0, c = 0, v: [string, unknown][] = [];
-	let pair: string, pairs = value.split(',');
+	let i = 0,
+		c = 0,
+		v: [string, unknown][] = [];
+	let pair: string,
+		pairs = value.split(',');
 
 	while (i < pairs.length) {
 		// Optional whitespace (spaces and horizontal tabs) surrounding a list-member is ignored.
